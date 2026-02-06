@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가계부 분석 대시보드</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style-dashboard.css" />
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="material-symbols-rounded icon">account_balance_wallet</span>
+      <h1>Family Ledger</h1>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-item" onclick="location.href='index.html'">
+        <span class="material-symbols-rounded">edit_calendar</span> 가계부 홈
+      </button>
+      <button class="nav-item active">
+        <span class="material-symbols-rounded">bar_chart</span> 통계 대시보드
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="header dashboard-header">
+      <h2>📊 소비 분석 리포트</h2>
+      <div class="filter-group">
+        <select id="dashYear" class="dash-select"></select>
+        <span class="divider">|</span>
+        <select id="startMonth" class="dash-select"></select>
+        <span>~</span>
+        <select id="endMonth" class="dash-select"></select>
+        <button id="btnLoadDashboard" class="btn-primary">
+          <span class="material-symbols-rounded">search</span> 조회
+        </button>
+      </div>
+    </header>
+
+    <div class="content-body dashboard-body">
+      
+      <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="icon-box blue"><span class="material-symbols-rounded">calendar_month</span></div>
+            <div class="kpi-info">
+                <span class="label">조회 기간</span>
+                <strong class="value" id="kpiPeriod">-</strong>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="icon-box orange"><span class="material-symbols-rounded">output</span></div>
+            <div class="kpi-info">
+                <span class="label">총 지출</span>
+                <strong class="value text-danger" id="kpiTotalExpense">0원</strong>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="icon-box green"><span class="material-symbols-rounded">attach_money</span></div>
+            <div class="kpi-info">
+                <span class="label">월 평균 지출</span>
+                <strong class="value" id="kpiAvgExpense">0원</strong>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="icon-box purple"><span class="material-symbols-rounded">shopping_cart</span></div>
+            <div class="kpi-info">
+                <span class="label">최다 지출 카테고리</span>
+                <strong class="value" id="kpiTopCategory">-</strong>
+            </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card wide">
+            <h3>📈 월별 지출 흐름</h3>
+            <div class="chart-wrapper"><canvas id="chartMonthly"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+            <h3>🍕 지출 카테고리 비중</h3>
+            <div class="chart-wrapper"><canvas id="chartCategory"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>💳 결제 수단별 비율</h3> <div class="chart-wrapper"><canvas id="chartPayment"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+         <div class="chart-card">
+            <h3>🏆 금액 Top 5 지출 (건별)</h3>
+            <ul id="listTopAmount" class="ranking-list"></ul>
+         </div>
+         <div class="chart-card">
+            <h3>🏢 최다 방문처 (건수 기준)</h3>
+            <ul id="listTopFreq" class="ranking-list"></ul>
+         </div>
+      </div>
+
+      <div class="chart-card wide">
+        <h3>📅 월별 상세 요약</h3>
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>월</th>
+                    <th>지출 합계</th>
+                    <th>최다 지출 카테고리</th>
+                    <th>건수</th>
+                </tr>
+            </thead>
+            <tbody id="tableMonthlySummary"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script type="module" src="dashboard.js"></script>
+</body>
+</html>

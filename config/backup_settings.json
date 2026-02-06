@@ -1,0 +1,12 @@
+{
+    "autoBackupDaily": true,
+    "autoCleanupDaily": true,
+    "cleanupDays": 3,
+    "keepMinMonth": 1,
+    "keepMinFull": 0,
+    "cleanupAfterBackup": false,
+    "lastRun": {
+        "autoBackupAll": "2026-02-06",
+        "cleanup": "2026-02-06"
+    }
+}

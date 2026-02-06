@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 가족 가계부</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="material-symbols-rounded icon">account_balance_wallet</span>
+      <h1>Family Ledger</h1>
+    </div>
+
+    <nav class="nav-menu">
+      <button id="navHome" class="nav-item active" onclick="location.reload()">
+        <span class="material-symbols-rounded">edit_calendar</span> 가계부 홈
+      </button>
+      
+      <button id="navStats" class="nav-item" onclick="location.href='dashboard.html'">
+        <span class="material-symbols-rounded">bar_chart</span> 통계 대시보드
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button id="navBackup" class="nav-item">
+        <span class="material-symbols-rounded">settings_backup_restore</span> 데이터 관리
+      </button>
+      <button id="navExcel" class="nav-item">
+        <span class="material-symbols-rounded">table_view</span> 엑셀 저장
+      </button>
+      
+      <div class="nav-divider"></div>
+      
+      <button id="btnAddSectionSidebar" class="nav-item highlight">
+        <span class="material-symbols-rounded">add_circle</span> 카테고리 추가
+      </button>
+      
+      <button id="btnCopyNextSidebar" class="nav-item" style="color:var(--primary); font-weight:600;">
+        <span class="material-symbols-rounded">content_copy</span> 다음 달로 복사
+      </button>
+    </nav>
+
+    <div class="nav-footer">
+      <button id="btnToggleTools" class="tool-toggle-btn">
+        <span class="material-symbols-rounded">calculate</span> 도구 모음
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="header">
+      <div class="date-controls">
+        <button id="btnPrevMonth" class="icon-btn"><span class="material-symbols-rounded">chevron_left</span></button>
+        <div class="select-group">
+          <select id="selectYear"></select>
+          <select id="selectMonth"></select>
+        </div>
+        <button id="btnNextMonth" class="icon-btn"><span class="material-symbols-rounded">chevron_right</span></button>
+      </div>
+
+      <div class="header-right">
+        <div class="total-display">
+          <span class="label">Total</span>
+          <span class="value" id="totalAmountValue">0원</span>
+        </div>
+        <button id="btnSave" class="btn-primary">
+          <span class="material-symbols-rounded">save</span> 저장
+        </button>
+        <button id="btnEditMode" class="btn-secondary">
+          <span class="material-symbols-rounded">edit</span> 편집
+        </button>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div id="statsBar" class="stats-bar">
+        <div class="stat-item"><span class="dot done"></span>완료 <strong id="cntDone">0</strong></div>
+        <div class="stat-item"><span class="dot todo"></span>미완료 <strong id="cntTodo">0</strong></div>
+      </div>
+
+      <div id="cardsContainer" class="cards-grid"></div>
+      
+      <div id="emptyState" class="empty-state hidden">
+        <p>데이터가 없습니다.<br>좌측 메뉴의 [카테고리 추가]를 눌러 시작하세요.</p>
+      </div>
+    </div>
+  </main>
+
+  <aside id="toolsPanel" class="tools-panel">
+    <div class="panel-header">
+      <h2>편의 도구</h2>
+      <button id="btnCloseTools" class="icon-btn"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="tools-tabs">
+      <button data-tool="calc" class="active">계산기</button>
+      <button data-tool="helper">지출 도우미</button>
+    </div>
+    <div id="toolsBody" class="panel-body"></div>
+  </aside>
+</div>
+
+<div id="modalBackup" class="modal-overlay hidden">
+  <div class="modal-window large">
+    <div class="modal-header">
+      <h3>데이터 관리 센터</h3>
+      <button class="modal-close"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    
+    <div class="modal-tabs">
+      <button class="tab-btn active" data-target="tabBackup">백업 및 설정</button>
+      <button class="tab-btn" data-target="tabFiles">서버 파일 관리</button>
+    </div>
+
+    <div class="modal-body settings-layout">
+      
+      <div id="tabBackup" class="tab-content active">
+        <section class="settings-group">
+          <h4 class="group-title"><span class="material-symbols-rounded">save</span>백업 및 내보내기</h4>
+          <div class="action-grid">
+            <div class="action-card" id="btnBackupNow">
+              <div class="icon-box blue"><span class="material-symbols-rounded">cloud_upload</span></div>
+              <div class="text-box"><strong>서버 백업</strong><span>현재 월 저장</span></div>
+            </div>
+            <div class="action-card" id="btnBackupAllNow">
+               <div class="icon-box purple"><span class="material-symbols-rounded">folder_zip</span></div>
+               <div class="text-box"><strong>전체 백업</strong><span>ZIP 다운로드</span></div>
+            </div>
+            <div class="action-card" id="btnDownloadJson">
+              <div class="icon-box green"><span class="material-symbols-rounded">download</span></div>
+              <div class="text-box"><strong>JSON 저장</strong><span>내 PC 저장</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h4 class="group-title"><span class="material-symbols-rounded">tune</span>자동화 옵션</h4>
+          <div class="settings-list">
+            <div class="setting-item">
+              <div class="info"><span class="label">매일 자동 백업</span></div>
+              <label class="switch"><input type="checkbox" id="chkAutoBackupDaily"><span class="slider round"></span></label>
+            </div>
+            <div class="setting-item">
+              <div class="info"><span class="label">오래된 백업 정리</span></div>
+              <label class="switch"><input type="checkbox" id="chkAutoCleanupDaily"><span class="slider round"></span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h4 class="group-title"><span class="material-symbols-rounded">history</span>백업 기록</h4>
+          <div class="backup-history-container">
+             <div id="backupList" class="history-list"><div class="empty-msg">기록 로딩 중...</div></div>
+          </div>
+        </section>
+      </div>
+
+      <div id="tabFiles" class="tab-content">
+         <div class="file-manager-header">
+           <p>서버에 저장된 월별 가계부 데이터입니다. <br>필요 없는 월 데이터를 삭제할 수 있습니다.</p>
+           <button id="btnRefreshFiles" class="btn-secondary btn-xs">목록 새로고침</button>
+         </div>
+         <div id="serverFileList" class="file-list-container">
+            <div class="empty-msg">새로고침을 눌러주세요.</div>
+         </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="modalExcel" class="modal-overlay hidden">
+  <div class="modal-window">
+    <div class="modal-header">
+      <h3>엑셀 저장</h3>
+      <button class="modal-close"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    
+    <div class="modal-body excel-modal-body">
+      <div class="excel-intro">
+        <div class="excel-icon-box">
+            <span class="material-symbols-rounded">table_view</span>
+        </div>
+        <p class="excel-desc">
+          현재 작성된 <strong><span id="excelTargetMonth"></span>월 가계부</strong>를<br>
+          보기 좋은 엑셀 보고서로 저장합니다.
+        </p>
+      </div>
+      
+      <div class="excel-options">
+        <div class="option-card" onclick="document.getElementById('optExcelBorders').click()">
+          <input type="checkbox" id="optExcelBorders" checked>
+          <label>테두리 적용</label>
+        </div>
+        <div class="option-card" onclick="document.getElementById('optExcelSection').click()">
+          <input type="checkbox" id="optExcelSection" checked>
+          <label>합계 강조</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn-secondary modal-close">취소</button>
+        <button id="btnExportXlsxReal" class="btn-success">
+            <span class="material-symbols-rounded">download</span> 엑셀파일 다운로드
+        </button>
+    </div>
+  </div>
+</div>
+
+<div id="modalSection" class="modal-overlay hidden">
+  <div class="modal-window">
+    <div class="modal-header"><h3>새 카테고리 추가</h3></div>
+    <div class="modal-body">
+      <input type="text" id="inpNewSectionTitle" placeholder="카테고리명 (예: 식비, 고정지출)">
+      <input type="text" id="inpNewSectionAccount" placeholder="연결 계좌 (선택)">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary modal-close">취소</button>
+      <button id="btnAddSectionConfirm" class="btn-primary">추가</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
